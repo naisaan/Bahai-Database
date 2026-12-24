@@ -1,0 +1,15 @@
+name: Test
+
+# Runs the tests on every push, so a mistake in Writings/added-writings.json shows up as a red
+# X on GitHub before any phone downloads it.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: swift:6.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
