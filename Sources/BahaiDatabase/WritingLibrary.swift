@@ -1,15 +1,13 @@
 import Foundation
 
-/// Every writing for the widgets: the Writings of the Báb and Bahá’u’lláh (bundled with the
-/// package, plus any added through the online list) and The Hidden Words, in English or
-/// another language.
+/// Every writing for the widgets, all stored in the package on the device: the Writings of
+/// the Báb and Bahá’u’lláh and The Hidden Words, in English or another language. Nothing is
+/// ever downloaded.
 ///
-/// Make one with `WritingLibrary(hiddenWordsLanguage:added:)`, or `WritingLibrary.cached(...)`
-/// to include the added writings saved on this device. It's a plain value: make a new one when
-/// new writings arrive.
+/// Make one with `WritingLibrary(hiddenWordsLanguage:)` and keep it: it's a plain value.
 public struct WritingLibrary: Sendable {
-    /// The Writings of the Báb and Bahá’u’lláh, sorted by id, bundled and added together,
-    /// including added ones whose day hasn't come yet.
+    /// The Writings of the Báb and Bahá’u’lláh, sorted by id, including ones whose start day
+    /// hasn't come yet.
     public let writings: [Writing]
 
     /// The Hidden Words in English, each with its address.
@@ -25,12 +23,15 @@ public struct WritingLibrary: Sendable {
     private let pools: [WritingSize: [Writing]]
     private let byID: [Int: Writing]
 
-    /// - Parameters:
-    ///   - hiddenWordsLanguage: a code from `WritingLibrary.hiddenWordsLanguages`, such as
-    ///     "fr" or "zh-Hant"; nil (or one the package doesn't have) for English.
-    ///   - added: writings from the online list. Any whose id the package already has are
-    ///     left out.
-    public init(hiddenWordsLanguage: String? = nil, added: [Writing] = []) {
+    /// - Parameter hiddenWordsLanguage: a code from `WritingLibrary.hiddenWordsLanguages`,
+    ///   such as "fr" or "zh-Hant"; nil (or one the package doesn't have) for English.
+    public init(hiddenWordsLanguage: String? = nil) {
+        self.init(hiddenWordsLanguage: hiddenWordsLanguage, added: [])
+    }
+
+    /// For the tests: the package's writings plus some made up. Any whose id the package
+    /// already has are left out.
+    init(hiddenWordsLanguage: String?, added: [Writing]) {
         let bundled = Self.bundled("writings")
         let known = Set(bundled.map(\.id))
         let added = added.filter { !known.contains($0.id) && !$0.size.isHiddenWords }
@@ -51,12 +52,7 @@ public struct WritingLibrary: Sendable {
         byID = Dictionary((writings + englishHiddenWords + self.hiddenWords).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// The library with the added writings saved on this device by `WritingUpdater`.
-    public static func cached(hiddenWordsLanguage: String? = nil, updater: WritingUpdater) -> WritingLibrary {
-        WritingLibrary(hiddenWordsLanguage: hiddenWordsLanguage, added: updater.cachedWritings())
-    }
-
-    /// The writings a widget size goes through, sorted by id, including added ones whose day
+    /// The writings a widget size goes through, sorted by id, including ones whose start day
     /// hasn't come yet (`WritingSchedule` leaves those out until then).
     public func writings(for size: WritingSize) -> [Writing] {
         pools[size] ?? []

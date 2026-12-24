@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add a writing to Writings/added-writings.json, the online list the apps download.
+"""Add a writing to the package (Sources/BahaiDatabase/Resources/writings.json).
 
 Run it from the repository folder in Terminal, for example:
 
@@ -10,8 +10,9 @@ Run it from the repository folder in Terminal, for example:
         --starts-on 2027-03-21
 
 Copy the text exactly from the Bahá’í Reference Library. The script picks the widget size
-from the text's length and gives the writing an id made from its words. Then run
-`swift test` (or push and let GitHub check it) before the day comes.
+from the text's length and gives the writing an id made from its words. Push, and GitHub
+checks it. Each app then gets it the next time its package is updated in Xcode and the app
+is released.
 """
 import argparse
 import datetime
@@ -22,8 +23,8 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LIST = ROOT / "Writings" / "added-writings.json"
 BUNDLED = ROOT / "Sources" / "BahaiDatabase" / "Resources"
+LIST = BUNDLED / "writings.json"
 
 
 def size_for(text):
@@ -60,22 +61,16 @@ def main():
         day = datetime.date.fromisoformat(args.starts_on)
     except ValueError:
         sys.exit("--starts-on must look like 2027-03-21")
-    if day < datetime.date.today() + datetime.timedelta(days=7):
-        print("Note: give phones at least a week to download a new writing before its day,"
-              " or some will show a different writing than others for a while.")
+    if day <= datetime.date.today():
+        sys.exit("--starts-on must be a day still to come, so what's already shown doesn't change.")
 
-    data = json.loads(LIST.read_text(encoding="utf-8"))
-    taken = {w["id"] for w in data["writings"]}
-    for name in ("writings.json", "hidden-words.json"):
-        taken |= {w["id"] for w in json.loads((BUNDLED / name).read_text(encoding="utf-8"))}
+    writings = json.loads(LIST.read_text(encoding="utf-8"))
+    taken = {w["id"] for w in writings}
+    taken |= {w["id"] for w in json.loads((BUNDLED / "hidden-words.json").read_text(encoding="utf-8"))}
     letters = re.sub(r"\W", "", text.lower())
-    for name in ("writings.json",):
-        for w in json.loads((BUNDLED / name).read_text(encoding="utf-8")):
-            if re.sub(r"\W", "", w["text"].lower()) == letters:
-                sys.exit(f"This writing is already in the package (id {w['id']}).")
-    for w in data["writings"]:
+    for w in writings:
         if re.sub(r"\W", "", w["text"].lower()) == letters:
-            sys.exit(f"This writing is already in the list (id {w['id']}).")
+            sys.exit(f"This writing is already in the package (id {w['id']}).")
 
     writing = {
         "id": id_for(text, taken),
@@ -85,9 +80,8 @@ def main():
         "size": args.size or size_for(text),
         "startsOn": day.isoformat(),
     }
-    data["writings"].append(writing)
-    data["writings"].sort(key=lambda w: (w["startsOn"], w["id"]))
-    LIST.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    writings.append(writing)
+    LIST.write_text(json.dumps(writings, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"Added {writing['id']} ({writing['size']}), starting {writing['startsOn']}.")
 
 

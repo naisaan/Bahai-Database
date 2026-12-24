@@ -9,7 +9,7 @@ import Foundation
 /// the same round: friends using the same widget size see the same writing each morning and
 /// evening, wherever they live.
 ///
-/// New writings (from the online list, see `WritingUpdater`) join on their `startsOn` day.
+/// Writings added to the package later join on their `startsOn` day.
 /// That morning a new "season" begins for each widget size they belong to: the writings are
 /// shuffled afresh, with the new ones first, so they show in the next few rounds. Before the
 /// first new writing's day, everything is exactly as it was in Prayer Book 1.1.

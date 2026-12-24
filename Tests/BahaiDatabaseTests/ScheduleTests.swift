@@ -9,7 +9,8 @@ import Testing
 struct ScheduleTests {
     /// Golden/golden-<language>.json holds the id Prayer Book 1.1 (main 6703057) shows for
     /// every widget size in rounds -10 to 799 (December 2025 to February 2027), made by running
-    /// the app's own QuoteSchedule and QuoteLibrary code.
+    /// the app's own QuoteSchedule and QuoteLibrary code. Writings added since then change the
+    /// order from their day on, so only the rounds before the first one are checked.
     @Test(arguments: ["en", "fr", "ar", "zh-Hans"])
     func matchesPrayerBook(language: String) throws {
         let golden = try Self.golden(language)
@@ -17,17 +18,19 @@ struct ScheduleTests {
         #expect(golden.count == (language == "en" ? WritingSize.allCases.count : 12))
         for (name, ids) in golden {
             let size = try #require(WritingSize(rawValue: name))
-            let picked = (-10..<800).map { library.writing(for: size, round: $0)?.id ?? -1 }
-            #expect(picked == ids, "\(language) \(name)")
+            let end = Self.firstAddedRound
+            let picked = (-10..<end).map { library.writing(for: size, round: $0)?.id ?? -1 }
+            #expect(picked == Array(ids.prefix(end + 10)), "\(language) \(name)")
         }
     }
 
     @Test func writingsNotStartedYetChangeNothing() throws {
         let golden = try Self.golden("en")
         let later = (0..<5).map { Self.added(id: 900_000_000 + $0, size: .small, startsOn: "2099-01-0\($0 + 1)") }
-        let library = WritingLibrary(added: later)
-        let picked = (-10..<800).map { library.writing(for: .small, round: $0)?.id ?? -1 }
-        #expect(picked == golden["small"])
+        let library = WritingLibrary(hiddenWordsLanguage: nil, added: later)
+        let end = Self.firstAddedRound
+        let picked = (-10..<end).map { library.writing(for: .small, round: $0)?.id ?? -1 }
+        #expect(picked == Array(golden["small"]!.prefix(end + 10)))
         #expect(library.writings(for: .small).count == WritingLibrary().writings(for: .small).count + 5)
     }
 
@@ -35,14 +38,14 @@ struct ScheduleTests {
         let golden = try Self.golden("en")
         let startRound = try #require(WritingSchedule.day(from: "2026-06-01")).doubled
         let newIDs = [900_000_001, 900_000_002, 900_000_003]
-        let library = WritingLibrary(added: newIDs.map { Self.added(id: $0, size: .small, startsOn: "2026-06-01") })
+        let library = WritingLibrary(hiddenWordsLanguage: nil, added: newIDs.map { Self.added(id: $0, size: .small, startsOn: "2026-06-01") })
 
         // Before: the same as without them.
         let before = (-10..<startRound).map { library.writing(for: .small, round: $0)!.id }
         #expect(before == Array(golden["small"]!.prefix(startRound + 10)))
 
         // That morning, the three new ones, then everything once before anything repeats.
-        let count = library.writings(for: .small).count
+        let count = library.writings(for: .small).filter { $0.startsOn == nil || newIDs.contains($0.id) }.count
         let pass = (startRound..<startRound + count).map { library.writing(for: .small, round: $0)!.id }
         #expect(Set(pass.prefix(3)) == Set(newIDs))
         #expect(Set(pass).count == count)
@@ -53,8 +56,9 @@ struct ScheduleTests {
         #expect(next != pass)
 
         // Other sizes don't notice.
-        let medium = (-10..<800).map { library.writing(for: .medium, round: $0)!.id }
-        #expect(medium == golden["medium"])
+        let end = Self.firstAddedRound
+        let medium = (-10..<end).map { library.writing(for: .medium, round: $0)!.id }
+        #expect(medium == Array(golden["medium"]!.prefix(end + 10)))
     }
 
     @Test func roundsChangeAtFiveAndSeventeen() {
@@ -101,6 +105,10 @@ struct ScheduleTests {
     }
 
     // MARK: Helpers
+
+    /// The first round a writing added to the package after the first 442 shows in, or 800
+    /// (the end of the golden files) when there's none before then.
+    static let firstAddedRound: Int = min(800, WritingLibrary().writings.map(\.firstRound).filter { $0 != .min }.min() ?? 800)
 
     static func golden(_ language: String) throws -> [String: [Int]] {
         let url = try #require(Bundle.module.url(forResource: "golden-\(language)", withExtension: "json", subdirectory: "Golden"))

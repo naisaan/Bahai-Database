@@ -30,9 +30,8 @@ public struct Writing: Codable, Identifiable, Hashable, Sendable {
     /// False for a language whose books have no drop caps, such as Chinese or Arabic.
     public var dropCap: Bool?
     /// The first day it shows on widgets, as "2027-03-21", from 5 AM that morning on the
-    /// reader's own clock. Writings that came with the package have none: they have always
-    /// been there. Only writings added later through the online list (see
-    /// `WritingUpdater`) have one.
+    /// reader's own clock. The first 442 have none: they have always been there. Writings
+    /// added to the package later get one (see docs/ADDING-WRITINGS.md).
     public var startsOn: String?
 
     public init(
@@ -83,7 +82,7 @@ public struct Writing: Codable, Identifiable, Hashable, Sendable {
 
     /// The round it first shows in (see `WritingSchedule`): `Int.min` when it has always
     /// been there. A `startsOn` that can't be read counts as never starting (`Int.max`), so a
-    /// mistake in the online list can't change what everyone sees.
+    /// typing mistake can't change what everyone sees.
     var firstRound: Int {
         guard let startsOn else { return .min }
         guard let day = WritingSchedule.day(from: startsOn) else { return .max }
