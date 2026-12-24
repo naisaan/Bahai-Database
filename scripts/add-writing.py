@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add a writing to the package (Sources/BahaiDatabase/Resources/writings.json).
+"""Add a writing to the package (Sources/BahaiDatabase/Writings/writings.json).
 
 Run it from the repository folder in Terminal, for example:
 
@@ -23,7 +23,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-BUNDLED = ROOT / "Sources" / "BahaiDatabase" / "Resources"
+BUNDLED = ROOT / "Sources" / "BahaiDatabase" / "Writings"
 LIST = BUNDLED / "writings.json"
 
 

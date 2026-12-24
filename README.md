@@ -54,7 +54,7 @@ let next = WritingSchedule.start(ofRound: WritingSchedule.round(at: .now) + 1)  
 | `Sources/BahaiDatabase/WritingSize.swift` | The widget sizes (with Larger Text and Hidden Words versions), each with its own fixed shuffle seed. |
 | `Sources/BahaiDatabase/WritingLibrary.swift` | All the writings, and which ones each widget size goes through. |
 | `Sources/BahaiDatabase/WritingSchedule.swift` | Which writing shows in each half day ("round"): a shuffle from a fixed formula, the same on every device. |
-| `Sources/BahaiDatabase/Resources/` | The writings (`writings.json`) and The Hidden Words (`hidden-words*.json`). |
+| `Sources/BahaiDatabase/Writings/` | The writings (`writings.json`) and The Hidden Words (`hidden-words*.json`). |
 | `scripts/add-writing.py` | Adds a writing to `writings.json`. |
 
 **Seasons.** Each widget size goes through its writings in a shuffled order, then reshuffles.

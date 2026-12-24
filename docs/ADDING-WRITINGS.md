@@ -1,6 +1,6 @@
 # Adding a new writing
 
-All writings live in `Sources/BahaiDatabase/Resources/writings.json`, inside the package, on
+All writings live in `Sources/BahaiDatabase/Writings/writings.json`, inside the package, on
 the device. A new writing shows from 5 AM on its start day, in every app that has the updated
 package.
 

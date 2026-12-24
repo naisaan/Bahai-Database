@@ -15,7 +15,7 @@ let package = Package(
     targets: [
         .target(
             name: "BahaiDatabase",
-            resources: [.copy("Resources")]
+            resources: [.copy("Writings")]
         ),
         .testTarget(
             name: "BahaiDatabaseTests",

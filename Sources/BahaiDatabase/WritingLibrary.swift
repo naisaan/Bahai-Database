@@ -92,7 +92,7 @@ public struct WritingLibrary: Sendable {
     ]
 
     private static func bundled(_ name: String) -> [Writing] {
-        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Resources"),
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json", subdirectory: "Writings"),
               let data = try? Data(contentsOf: url),
               let writings = try? JSONDecoder().decode([Writing].self, from: data)
         else { return [] }

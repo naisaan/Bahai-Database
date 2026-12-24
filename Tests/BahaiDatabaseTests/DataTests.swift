@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import BahaiDatabase
 
-/// Checks Sources/BahaiDatabase/Resources/writings.json, so a mistake made while adding a
+/// Checks Sources/BahaiDatabase/Writings/writings.json, so a mistake made while adding a
 /// writing shows up as a failed test (and a red X on GitHub) before any app gets it.
 @Suite("The writings")
 struct DataTests {
